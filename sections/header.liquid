@@ -141,6 +141,10 @@
       z-index: 4;
     }
 
+    :root {
+      --mh-hero-offset: calc(var(--header-height, 8rem) + 2rem);
+    }
+
     /* Transparent until scrolled, or until a menu/search panel is open */
     .section-header:not(.scrolled-past-header) .mh-transparent:not(:has(details[open])) {
       background: transparent;

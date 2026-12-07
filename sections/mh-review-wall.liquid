@@ -1,0 +1,150 @@
+{%- comment -%}
+  Escape scrapbook: "review" metaobjects as polaroid cards in a masonry wall with tape,
+  slight tilts and brand-icon stickers on desktop; a clean 2-column grid on mobile.
+  Needs the metaobject definition "review" with Storefronts access turned on.
+{%- endcomment -%}
+<div
+  class="mh-wall color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="mh-wall__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="mh-heading">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    {%- assign stickers = 'sun,chilli,starfish,citrus,smile' | split: ',' -%}
+    {%- if metaobjects.review.values.size > 0 -%}
+      {%- paginate metaobjects.review.values by section.settings.per_page -%}
+        <div class="mh-wall__grid">
+          {%- for review in metaobjects.review.values -%}
+            <div class="mh-wall__item">
+              {%- render 'mh-review-card', review: review, index: forloop.index, sizes: '(min-width: 990px) 30vw, 50vw' -%}
+            </div>
+            {%- assign m = forloop.index | modulo: 4 -%}
+            {%- if section.settings.show_stickers and m == 0 -%}
+              {%- assign s = forloop.index | divided_by: 4 | modulo: 5 -%}
+              <div class="mh-wall__sticker" aria-hidden="true">{% render 'mh-icon', name: stickers[s] %}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- else -%}
+      {%- comment -%} SAMPLE cards until review metaobjects exist {%- endcomment -%}
+      <div class="mh-wall__grid">
+        {%- for i in (1..6) -%}
+          <div class="mh-wall__item">{%- render 'mh-review-card', index: i, sizes: '(min-width: 990px) 30vw, 50vw' -%}</div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-wall__header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .mh-wall__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+  }
+
+  .mh-wall__grid .mh-polaroid {
+    padding: 0.8rem 0.8rem 1.4rem;
+  }
+
+  .mh-wall__grid .mh-polaroid__quote {
+    font-size: 1.5rem;
+  }
+
+  .mh-wall__sticker {
+    display: none;
+  }
+
+  @media screen and (min-width: 990px) {
+    .mh-wall__grid {
+      display: block;
+      columns: 3;
+      column-gap: 4rem;
+    }
+
+    .mh-wall__item,
+    .mh-wall__sticker {
+      break-inside: avoid;
+      margin-bottom: 4rem;
+    }
+
+    .mh-wall__grid .mh-polaroid {
+      padding: 1.4rem 1.4rem 2.4rem;
+      position: relative;
+    }
+
+    .mh-wall__grid .mh-polaroid__quote {
+      font-size: 2rem;
+    }
+
+    /* washi tape */
+    .mh-wall__grid .mh-polaroid::before {
+      content: '';
+      position: absolute;
+      top: -1.2rem;
+      left: 50%;
+      width: 9rem;
+      height: 2.4rem;
+      transform: translateX(-50%) rotate(-3deg);
+      background: rgba(var(--mh-lime), 0.75);
+      z-index: 1;
+    }
+
+    .mh-wall__item:nth-child(3n) .mh-polaroid::before {
+      background: rgba(var(--mh-berry), 0.6);
+      transform: translateX(-50%) rotate(4deg);
+    }
+
+    .mh-wall__item:nth-child(3n + 1) .mh-polaroid::before {
+      background: rgba(var(--mh-sun), 0.65);
+    }
+
+    .mh-wall__sticker {
+      display: flex;
+      justify-content: center;
+      color: rgb(var(--mh-red));
+    }
+
+    .mh-wall__sticker .mh-icon {
+      --mh-icon-size: 9rem;
+      color: inherit;
+      transform: rotate(-8deg);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli review wall",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Shows entries of the \"review\" metaobject. Add them in Content > Metaobjects > Review." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Featured escapes" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Wish you were here" },
+    { "type": "range", "id": "per_page", "label": "Reviews per page", "min": 6, "max": 48, "step": 3, "default": 24 },
+    { "type": "checkbox", "id": "show_stickers", "label": "Scatter brand icon stickers (desktop)", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 }
+  ],
+  "presets": [{ "name": "Machhli review wall" }]
+}
+{% endschema %}

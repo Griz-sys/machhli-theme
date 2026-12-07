@@ -1,0 +1,60 @@
+{%- comment -%}
+  Slot for a reviews app widget (e.g. Judge.me "All reviews" or "Reviews carousel" app block),
+  so verified product reviews can sit alongside the curated Escape scrapbook.
+{%- endcomment -%}
+<div
+  class="mh-reviews-app color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width">
+    {%- if section.settings.heading != blank -%}
+      <div class="mh-reviews-app__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        <h2 class="mh-heading">{{ section.settings.heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {% render block %}
+    {%- endfor -%}
+
+    {%- if section.blocks.size == 0 and request.design_mode -%}
+      <p class="mh-reviews-app__note">
+        PLACEHOLDER: add an app block here (e.g. Judge.me “All reviews”) once a reviews app is installed. Hidden on the live store until then.
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-reviews-app__header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .mh-reviews-app__note {
+    text-align: center;
+    padding: 3rem;
+    border: 0.2rem dashed rgba(var(--color-foreground), 0.3);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli reviews app",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Verified reviews" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "What the girls say" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-10" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 }
+  ],
+  "blocks": [{ "type": "@app" }],
+  "presets": [{ "name": "Machhli reviews app" }]
+}
+{% endschema %}

@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "hero": {
+      "type": "mh-hero",
+      "blocks": {
+        "s1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Escape /",
+            "headline": "Your Machhli escapes",
+            "subtext": "Postcards, polaroids and sun-drunk memories from the Machhli girls.",
+            "button_label": "",
+            "text_position": "center",
+            "overlay": 25,
+            "color_scheme": "scheme-3"
+          }
+        }
+      },
+      "block_order": [
+        "s1"
+      ],
+      "settings": {
+        "layout": "slideshow",
+        "height": "medium",
+        "autoplay": false,
+        "autoplay_speed": 6
+      }
+    },
+    "wall": {
+      "type": "mh-review-wall",
+      "settings": {
+        "color_scheme": "scheme-1"
+      }
+    },
+    "app_reviews": {
+      "type": "mh-reviews-app",
+      "settings": {
+        "color_scheme": "scheme-10"
+      }
+    },
+    "cta": {
+      "type": "mh-escape-cta",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "shop_link": "shopify://collections/swim"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "wall",
+    "app_reviews",
+    "cta"
+  ]
+}

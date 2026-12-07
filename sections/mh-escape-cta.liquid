@@ -1,0 +1,93 @@
+{%- comment -%}
+  "Share your escape" call to action: hashtag, share button (Instagram / email) and a link back to shop.
+{%- endcomment -%}
+<div
+  class="mh-escape-cta color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width mh-escape-cta__inner">
+    {%- render 'mh-icon', name: section.settings.icon, class: 'mh-escape-cta__icon' -%}
+    <h2 class="mh-display mh-escape-cta__heading">{{ section.settings.heading }}</h2>
+    {%- if section.settings.text != blank -%}
+      <div class="rte mh-escape-cta__text">{{ section.settings.text }}</div>
+    {%- endif -%}
+    {%- if section.settings.hashtag != blank -%}
+      <p class="mh-tagline mh-escape-cta__tag">{{ section.settings.hashtag | escape }}</p>
+    {%- endif -%}
+    <div class="mh-escape-cta__actions">
+      {%- if section.settings.share_label != blank and section.settings.share_link != blank -%}
+        <a href="{{ section.settings.share_link }}" class="button">{{ section.settings.share_label | escape }}</a>
+      {%- endif -%}
+      {%- if section.settings.shop_label != blank -%}
+        <a href="{{ section.settings.shop_link | default: routes.all_products_collection_url }}" class="button button--secondary">
+          {{- section.settings.shop_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-escape-cta__inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .mh-escape-cta__heading {
+    font-size: clamp(4rem, 11vw, 12rem);
+  }
+
+  .mh-escape-cta__text {
+    max-width: 52rem;
+  }
+
+  .mh-escape-cta__tag {
+    font-size: 1.8rem;
+  }
+
+  .mh-escape-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli share your escape",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Brand icon",
+      "options": [
+        { "value": "sun", "label": "Sun with eye" },
+        { "value": "chilli", "label": "Chilli" },
+        { "value": "starfish", "label": "Starfish" },
+        { "value": "citrus", "label": "Citrus slice" },
+        { "value": "smile", "label": "Dotted smile" }
+      ],
+      "default": "smile"
+    },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Share your escape" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Tag us in your Machhli moments and you might end up on this wall.</p>" },
+    { "type": "text", "id": "hashtag", "label": "Hashtag / handle", "default": "#MyMachhliEscape · @machhli" },
+    { "type": "text", "id": "share_label", "label": "Share button label", "default": "Tag us on Instagram" },
+    { "type": "url", "id": "share_link", "label": "Share button link", "info": "Instagram profile, or mailto:hello@yourdomain.com" },
+    { "type": "text", "id": "shop_label", "label": "Shop button label", "default": "Back to shop" },
+    { "type": "url", "id": "shop_link", "label": "Shop button link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 96 }
+  ],
+  "presets": [{ "name": "Machhli share your escape" }]
+}
+{% endschema %}
