@@ -21,6 +21,34 @@
 {%- endstyle -%}
 
 <div class="color-{{ section.settings.color_scheme }} gradient">
+  {%- comment -%} Machhli: hand-picked "complete the look" products (metafield custom.complete_the_look) win over automatic recommendations. {%- endcomment -%}
+  {%- assign look_products = product.metafields.custom.complete_the_look.value -%}
+  {%- if look_products != blank -%}
+    <div class="related-products page-width section-{{ section.id }}-padding isolate">
+      <h2 class="related-products__heading inline-richtext {{ section.settings.heading_size }}">
+        {{ section.settings.heading }}
+      </h2>
+      <ul
+        class="grid product-grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
+        role="list"
+      >
+        {%- for look_product in look_products limit: section.settings.products_to_show -%}
+          <li class="grid__item">
+            {% render 'card-product',
+              card_product: look_product,
+              media_aspect_ratio: section.settings.image_ratio,
+              image_shape: section.settings.image_shape,
+              show_secondary_image: section.settings.show_secondary_image,
+              show_vendor: section.settings.show_vendor,
+              show_rating: section.settings.show_rating,
+              skip_styles: true,
+              product_view_context: 'recommendation'
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- else -%}
   <product-recommendations
     class="related-products page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.products_to_show }}"
@@ -54,6 +82,7 @@
       </ul>
     {% endif %}
   </product-recommendations>
+  {%- endif -%}
   {% if section.settings.image_shape == 'arch' %}
     {{ 'mask-arch.svg' | inline_asset_content }}
   {%- endif -%}

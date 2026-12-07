@@ -1,0 +1,19 @@
+{% doc %}
+  Coverage badge from the product metafield custom.coverage (Minimal / Moderate / Full).
+  Links to the Swim collection filtered by the same coverage.
+
+  @param {product} product
+  @param {block} block - main-product block (settings: link_collection, icon)
+{% enddoc %}
+{%- assign coverage = product.metafields.custom.coverage.value -%}
+{%- if coverage != blank -%}
+  {%- assign base_url = block.settings.link_collection.url | default: '/collections/swim' -%}
+  <a
+    href="{{ base_url }}?filter.p.m.custom.coverage={{ coverage | url_encode }}"
+    class="mh-coverage-badge color-{{ block.settings.color_scheme }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- render 'mh-icon', name: block.settings.icon, class: 'mh-coverage-badge__icon' -%}
+    <span>{{ block.settings.label | escape }} <strong>{{ coverage | escape }}</strong></span>
+  </a>
+{%- endif -%}

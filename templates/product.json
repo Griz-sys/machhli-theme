@@ -3,13 +3,6 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": {
-          "type": "text",
-          "settings": {
-            "text": "{{ product.vendor }}",
-            "text_style": "uppercase"
-          }
-        },
         "title": {
           "type": "title"
         },
@@ -41,16 +34,43 @@
           "settings": {
             "share_label": "Share"
           }
+        },
+        "coverage": {
+          "type": "mh_coverage",
+          "settings": {
+            "label": "Coverage:",
+            "link_collection": "swim",
+            "icon": "chilli",
+            "color_scheme": "scheme-2"
+          }
+        },
+        "size_guide": {
+          "type": "mh_size_guide",
+          "settings": {
+            "label": "Size guide",
+            "page": "size-guide",
+            "color_scheme": "scheme-1"
+          }
+        },
+        "details": {
+          "type": "mh_details",
+          "settings": {
+            "fabric_heading": "Fabric",
+            "care_heading": "Care",
+            "fit_heading": "Fit notes"
+          }
         }
       },
       "block_order": [
-        "vendor",
         "title",
         "price",
+        "coverage",
         "variant_picker",
+        "size_guide",
         "quantity_selector",
         "buy_buttons",
         "description",
+        "details",
         "share"
       ],
       "settings": {
@@ -66,7 +86,9 @@
         "hide_variants": true,
         "enable_video_looping": false,
         "padding_top": 36,
-        "padding_bottom": 12
+        "padding_bottom": 12,
+        "mh_sticky_atc": true,
+        "mh_sticky_scheme": "scheme-10"
       }
     },
     "disclosures": {
@@ -79,12 +101,12 @@
     "related-products": {
       "type": "related-products",
       "settings": {
-        "heading": "You may also like",
+        "heading": "Complete the look",
         "heading_size": "h2",
         "products_to_show": 4,
         "columns_desktop": 4,
         "color_scheme": "scheme-1",
-        "image_ratio": "square",
+        "image_ratio": "portrait",
         "image_shape": "default",
         "show_secondary_image": true,
         "show_vendor": false,

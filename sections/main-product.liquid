@@ -685,6 +685,12 @@
                   </product-recommendations>
                 {%- when 'icon-with-text' -%}
                   {% render 'icon-with-text', block: block %}
+                {%- when 'mh_coverage' -%}
+                  {% render 'mh-coverage-badge', product: product, block: block %}
+                {%- when 'mh_size_guide' -%}
+                  {% render 'mh-size-guide', product: product, block: block %}
+                {%- when 'mh_details' -%}
+                  {% render 'mh-product-details', product: product, block: block, section_id: section.id %}
               {%- endcase -%}
             {%- endfor -%}
             <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -696,6 +702,12 @@
       </div>
 
       {% render 'product-media-modal', variant_images: variant_images %}
+
+      {%- if section.settings.mh_sticky_atc -%}
+        {%- assign sticky_form_id = 'product-form-' | append: section.id -%}
+        {% render 'mh-sticky-atc', product: product, product_form_id: sticky_form_id, section_id: section.id %}
+      {%- endif -%}
+      <script src="{{ 'mh-product.js' | asset_url }}" defer="defer"></script>
 
       {% assign popups = section.blocks | where: 'type', 'popup' %}
       {%- for block in popups -%}
@@ -758,6 +770,53 @@
   "blocks": [
     {
       "type": "@app"
+    },
+    {
+      "type": "mh_coverage",
+      "name": "Machhli coverage badge",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Shows the product metafield custom.coverage (Minimal / Moderate / Full). Hidden when empty." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Coverage:" },
+        { "type": "collection", "id": "link_collection", "label": "Link to filtered collection", "info": "Defaults to /collections/swim" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Brand icon",
+          "options": [
+            { "value": "sun", "label": "Sun with eye" },
+            { "value": "chilli", "label": "Chilli" },
+            { "value": "starfish", "label": "Starfish" },
+            { "value": "citrus", "label": "Citrus slice" },
+            { "value": "smile", "label": "Dotted smile" }
+          ],
+          "default": "chilli"
+        },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" }
+      ]
+    },
+    {
+      "type": "mh_size_guide",
+      "name": "Machhli size guide drawer",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Opens a side drawer. Uses the product metafield custom.size_guide (page) if set, otherwise the page below, otherwise the text." },
+        { "type": "text", "id": "label", "label": "Link label", "default": "Size guide" },
+        { "type": "page", "id": "page", "label": "Size guide page" },
+        { "type": "richtext", "id": "content", "label": "Fallback text" },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Drawer colour scheme", "default": "scheme-1" }
+      ]
+    },
+    {
+      "type": "mh_details",
+      "name": "Machhli fabric & care",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Accordions from product metafields custom.fabric, custom.care and custom.fit_notes (multi-line text). Empty ones are hidden." },
+        { "type": "text", "id": "fabric_heading", "label": "Fabric heading", "default": "Fabric" },
+        { "type": "text", "id": "care_heading", "label": "Care heading", "default": "Care" },
+        { "type": "text", "id": "fit_heading", "label": "Fit heading", "default": "Fit notes" }
+      ]
     },
     {
       "type": "text",
@@ -2151,6 +2210,18 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "mh_sticky_atc",
+      "default": true,
+      "label": "Sticky add to cart bar on mobile"
+    },
+    {
+      "type": "color_scheme",
+      "id": "mh_sticky_scheme",
+      "label": "Sticky bar colour scheme",
+      "default": "scheme-10"
+    },
     {
       "type": "checkbox",
       "id": "enable_sticky_info",

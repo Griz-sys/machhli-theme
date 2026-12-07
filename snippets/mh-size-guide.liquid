@@ -1,0 +1,34 @@
+{% doc %}
+  Size guide link that opens a side drawer (native <dialog>). Content priority:
+  product metafield custom.size_guide (page reference) > block page > block text.
+
+  @param {product} product
+  @param {block} block - main-product block (settings: label, page, content, color_scheme)
+{% enddoc %}
+{%- liquid
+  assign guide_page = product.metafields.custom.size_guide.value | default: block.settings.page
+  assign guide_title = guide_page.title | default: block.settings.label
+-%}
+{%- if guide_page != blank or block.settings.content != blank -%}
+  <mh-size-guide class="mh-size-guide" {{ block.shopify_attributes }}>
+    <button type="button" class="mh-size-guide__open link" aria-haspopup="dialog">
+      {%- render 'mh-icon', name: 'smile', class: 'mh-size-guide__icon' -%}
+      {{ block.settings.label | escape }}
+    </button>
+    <dialog class="mh-drawer color-{{ block.settings.color_scheme }}" aria-labelledby="MhSizeGuideTitle-{{ block.id }}">
+      <div class="mh-drawer__head">
+        <h2 class="h3" id="MhSizeGuideTitle-{{ block.id }}">{{ guide_title | escape }}</h2>
+        <button type="button" class="mh-drawer__close" aria-label="{{ 'accessibility.close' | t }}">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      </div>
+      <div class="mh-drawer__body rte">
+        {%- if guide_page != blank -%}
+          {{ guide_page.content }}
+        {%- else -%}
+          {{ block.settings.content }}
+        {%- endif -%}
+      </div>
+    </dialog>
+  </mh-size-guide>
+{%- endif -%}

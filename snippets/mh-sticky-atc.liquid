@@ -1,0 +1,18 @@
+{% doc %}
+  Mobile sticky add-to-cart bar. Submits the main product form (via the form attribute) and
+  mirrors the main button's label and disabled state. Shows once the main button scrolls away.
+
+  @param {product} product
+  @param {string} product_form_id
+  @param {string} section_id
+{% enddoc %}
+<mh-sticky-atc
+  class="mh-sticky-atc color-{{ section.settings.mh_sticky_scheme | default: 'scheme-10' }}"
+  data-button-id="ProductSubmitButton-{{ section_id }}"
+  aria-hidden="true"
+>
+  <span class="mh-sticky-atc__title">{{ product.title | escape }}</span>
+  <button type="submit" form="{{ product_form_id }}" class="button mh-sticky-atc__button" tabindex="-1">
+    {{- 'products.product.add_to_cart' | t -}}
+  </button>
+</mh-sticky-atc>
