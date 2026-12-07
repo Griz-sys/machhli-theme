@@ -291,3 +291,22 @@ h1, h2, h3, .h0, .h1, .h2, .h3, .mh-display {
 @media (prefers-reduced-motion: reduce) {
   .mh-polaroid { transition: none; }
 }
+
+/* ---------- Product cards & facets ---------- */
+.card__heading {
+  font-family: var(--font-body-family);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.card-information .price {
+  font-weight: 600;
+}
+
+.facets__summary,
+.facet-filters__label,
+.product-count__text {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 1.2rem;
+}

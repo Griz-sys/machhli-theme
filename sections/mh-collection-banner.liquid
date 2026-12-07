@@ -1,0 +1,151 @@
+{%- comment -%}
+  Editorial collection banner: full-bleed collection image with an oversized Clarendon title.
+  No image → a colour-blocked panel with the title and a brand icon.
+{%- endcomment -%}
+{%- liquid
+  assign banner_image = section.settings.image | default: collection.image
+  assign mobile_image = section.settings.mobile_image
+-%}
+<div
+  class="mh-coll-banner color-{{ section.settings.color_scheme }} gradient{% if banner_image != blank %} mh-coll-banner--image{% endif %} mh-coll-banner--{{ section.settings.height }}"
+  style="--mh-overlay: {{ section.settings.overlay | divided_by: 100.0 }};"
+>
+  {%- if banner_image != blank -%}
+    <div class="mh-coll-banner__media">
+      <picture>
+        {%- if mobile_image != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w"
+            sizes="100vw"
+          >
+        {%- endif -%}
+        {{
+          banner_image
+          | image_url: width: 2400
+          | image_tag:
+            widths: '500, 750, 1100, 1500, 1800, 2400',
+            sizes: '100vw',
+            fetchpriority: 'high',
+            alt: collection.title
+        }}
+      </picture>
+    </div>
+  {%- endif -%}
+
+  <div class="mh-coll-banner__content page-width">
+    {%- if banner_image == blank and section.settings.icon != 'none' -%}
+      {%- render 'mh-icon', name: section.settings.icon, class: 'mh-coll-banner__icon' -%}
+    {%- endif -%}
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    <h1 class="mh-display mh-coll-banner__title">
+      <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+      {{- collection.title | escape -}}
+    </h1>
+    {%- if section.settings.show_description and collection.description != blank -%}
+      <div class="mh-coll-banner__desc rte">{{ collection.description }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-coll-banner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    min-height: 28rem;
+  }
+
+  .mh-coll-banner--large {
+    min-height: 60svh;
+  }
+
+  .mh-coll-banner--medium {
+    min-height: 42svh;
+  }
+
+  .mh-coll-banner__media,
+  .mh-coll-banner__media picture,
+  .mh-coll-banner__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mh-coll-banner__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(var(--mh-cocoa), calc(var(--mh-overlay) + 0.2)), rgba(var(--mh-cocoa), var(--mh-overlay)) 60%);
+  }
+
+  .mh-coll-banner__content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-top: 4rem;
+    padding-bottom: 3.2rem;
+  }
+
+  .mh-coll-banner--image .mh-coll-banner__title,
+  .mh-coll-banner--image .mh-eyebrow,
+  .mh-coll-banner--image .mh-coll-banner__desc {
+    color: rgb(var(--mh-sand));
+  }
+
+  .mh-coll-banner__icon {
+    margin-bottom: 1.6rem;
+  }
+
+  .mh-coll-banner__desc {
+    max-width: 56rem;
+    margin-top: 1.2rem;
+    color: rgb(var(--color-foreground));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli collection banner",
+  "class": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Uses the collection's image and title. Set an image below to override it for this template." },
+    { "type": "image_picker", "id": "image", "label": "Image override" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image", "info": "Optional portrait crop" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Swim • Resort • Escape" },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "large", "label": "Large" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "small", "label": "Small" }
+      ],
+      "default": "medium"
+    },
+    { "type": "range", "id": "overlay", "label": "Image darkening", "min": 0, "max": 70, "step": 5, "unit": "%", "default": 15 },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Brand icon (no-image panel)",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "sun", "label": "Sun with eye" },
+        { "value": "chilli", "label": "Chilli" },
+        { "value": "starfish", "label": "Starfish" },
+        { "value": "citrus", "label": "Citrus slice" },
+        { "value": "smile", "label": "Dotted smile" }
+      ],
+      "default": "sun"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" }
+  ]
+}
+{% endschema %}
