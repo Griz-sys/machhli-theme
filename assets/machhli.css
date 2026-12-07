@@ -199,3 +199,95 @@ h1, h2, h3, .h0, .h1, .h2, .h3, .mh-display {
   height: 100%;
   fill: rgba(var(--color-foreground), 0.35);
 }
+
+/* ---------- Polaroid review cards (Escape teaser + Escape page) ---------- */
+.mh-polaroid {
+  margin: 0;
+  padding: 1.2rem 1.2rem 2rem;
+  background: rgb(var(--mh-sand));
+  color: rgb(var(--mh-cocoa));
+  box-shadow: 0 0.6rem 2rem rgba(var(--mh-cocoa), 0.18);
+  transition: transform 0.3s ease;
+}
+
+.mh-polaroid__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: rgba(var(--mh-cocoa), 0.06);
+}
+
+.mh-polaroid__photo img,
+.mh-polaroid__photo .mh-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mh-polaroid__stamp {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.4rem 1rem;
+  border-radius: 2rem;
+  background: rgb(var(--mh-lime));
+  color: rgb(var(--mh-cocoa));
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mh-polaroid__caption {
+  padding-top: 1.4rem;
+}
+
+.mh-polaroid__stars {
+  color: rgb(var(--mh-sun));
+  letter-spacing: 0.15em;
+  font-size: 1.3rem;
+}
+
+.mh-polaroid__star--off {
+  opacity: 0.25;
+}
+
+.mh-polaroid__quote {
+  margin: 0.6rem 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  font-style: normal;
+  color: rgb(var(--mh-cocoa));
+}
+
+.mh-polaroid__who {
+  margin: 0;
+  font-weight: 500;
+  font-size: 1.3rem;
+}
+
+.mh-polaroid__product {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 1.2rem;
+  color: rgb(var(--mh-red));
+}
+
+@media screen and (min-width: 750px) {
+  .mh-polaroid--tilt-1 { transform: rotate(-2deg); }
+  .mh-polaroid--tilt-2 { transform: rotate(1.5deg); }
+  .mh-polaroid--tilt-3 { transform: rotate(-1deg); }
+  .mh-polaroid--tilt-0 { transform: rotate(2.5deg); }
+
+  .mh-polaroid:hover {
+    transform: rotate(0) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-polaroid { transition: none; }
+}

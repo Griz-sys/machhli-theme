@@ -1,0 +1,282 @@
+{%- comment -%}
+  Shop the look / Shop as a set: lifestyle image + 2–4 products. Shoppers pick a size for each
+  piece, then "Add the set to cart" adds every selected variant in one AJAX Cart API call.
+  NOTE: this only adds the items together at their normal prices. Real bundle pricing
+  (a set discount or a single bundle SKU) needs the Shopify Bundles app or an automatic discount.
+{%- endcomment -%}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+
+<mh-shop-look
+  class="mh-look color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+  data-cart-type="{{ settings.cart_type }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-cart-add-url="{{ routes.cart_add_url }}"
+>
+  <div class="page-width mh-look__grid{% if section.settings.image_right %} mh-look__grid--flip{% endif %}">
+    <div class="mh-look__media">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1800
+          | image_tag:
+            widths: '500, 750, 1000, 1400, 1800',
+            sizes: '(min-width: 990px) 55vw, 100vw',
+            loading: 'lazy'
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'mh-placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="mh-look__panel">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="mh-heading">{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="rte mh-look__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      <ul class="mh-look__items list-unstyled" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign p = block.settings.product -%}
+          <li class="mh-look__item" {{ block.shopify_attributes }}>
+            <div class="mh-look__thumb">
+              {%- if p.featured_media -%}
+                {{
+                  p.featured_media
+                  | image_url: width: 240
+                  | image_tag: widths: '120, 240', sizes: '120px', loading: 'lazy', alt: p.title
+                }}
+              {%- else -%}
+                {{ 'product-apparel-1' | placeholder_svg_tag: 'mh-placeholder' }}
+              {%- endif -%}
+            </div>
+            <div class="mh-look__info">
+              {%- if p != blank -%}
+                <a href="{{ p.url }}" class="mh-look__title link">{{ p.title | escape }}</a>
+                {%- render 'price', product: p -%}
+                {%- if p.has_only_default_variant -%}
+                  <input type="hidden" class="mh-look__variant" value="{{ p.selected_or_first_available_variant.id }}" data-title="{{ p.title | escape }}">
+                {%- else -%}
+                  <label class="visually-hidden" for="MhLook-{{ section.id }}-{{ forloop.index }}">
+                    {{- p.options.first | escape }} – {{ p.title | escape -}}
+                  </label>
+                  <select
+                    id="MhLook-{{ section.id }}-{{ forloop.index }}"
+                    class="mh-look__variant select__select"
+                    data-title="{{ p.title | escape }}"
+                    required
+                  >
+                    <option value="" selected disabled>
+                      {{- section.settings.choose_label | escape }}
+                      {{ p.options.first | downcase | escape -}}
+                    </option>
+                    {%- for v in p.variants -%}
+                      <option value="{{ v.id }}" {% unless v.available %}disabled{% endunless %}>
+                        {{- v.title | escape -}}
+                        {%- unless v.available %} – {{ 'products.product.sold_out' | t }}{% endunless -%}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                {%- endif -%}
+              {%- else -%}
+                <p class="mh-look__title">Choose a product</p>
+                <p class="caption">Select a product for this block in the theme editor.</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <button type="button" class="button button--full-width mh-look__add">
+        {{- section.settings.button_label | escape -}}
+      </button>
+      <p class="mh-look__message" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</mh-shop-look>
+
+{% javascript %}
+  if (!customElements.get('mh-shop-look')) {
+    customElements.define(
+      'mh-shop-look',
+      class MhShopLook extends HTMLElement {
+        connectedCallback() {
+          this.button = this.querySelector('.mh-look__add');
+          this.message = this.querySelector('.mh-look__message');
+          this.button.addEventListener('click', () => this.addSet());
+        }
+
+        async addSet() {
+          const fields = [...this.querySelectorAll('.mh-look__variant')];
+          const missing = fields.filter((f) => !f.value);
+          if (!fields.length) return;
+          if (missing.length) {
+            this.message.textContent = `Please choose a size for: ${missing.map((f) => f.dataset.title).join(', ')}`;
+            missing[0].focus();
+            return;
+          }
+
+          const drawer = document.querySelector('cart-drawer');
+          const body = { items: fields.map((f) => ({ id: Number(f.value), quantity: 1 })) };
+          if (drawer) {
+            body.sections = drawer.getSectionsToRender().map((s) => s.id);
+            body.sections_url = window.location.pathname;
+          }
+
+          this.button.setAttribute('aria-busy', 'true');
+          this.button.disabled = true;
+          this.message.textContent = '';
+          try {
+            const res = await fetch(`${this.dataset.cartAddUrl}.js`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.description || data.message || 'Could not add the set.');
+
+            if (drawer && data.sections) {
+              drawer.classList.remove('is-empty');
+              drawer.renderContents(data);
+            } else {
+              window.location.href = this.dataset.cartUrl;
+            }
+          } catch (e) {
+            this.message.textContent = e.message;
+          } finally {
+            this.button.disabled = false;
+            this.button.removeAttribute('aria-busy');
+          }
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  .mh-look__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    .mh-look__grid {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .mh-look__grid--flip .mh-look__media {
+      order: 2;
+    }
+  }
+
+  .mh-look__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .mh-look__media img,
+  .mh-look__media .mh-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mh-look__text {
+    margin-top: 1.2rem;
+  }
+
+  .mh-look__items {
+    margin: 2.4rem 0;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .mh-look__item {
+    display: grid;
+    grid-template-columns: 8.8rem 1fr;
+    gap: 1.6rem;
+    align-items: center;
+    padding-bottom: 1.6rem;
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.15);
+  }
+
+  .mh-look__thumb {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .mh-look__thumb img,
+  .mh-look__thumb .mh-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mh-look__info {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .mh-look__title {
+    font-weight: 600;
+    color: rgb(var(--color-foreground));
+    text-decoration: none;
+    margin: 0;
+  }
+
+  .mh-look__variant.select__select {
+    min-height: 4.4rem;
+    padding: 0 1.6rem;
+    border: 0.1rem solid rgba(var(--color-foreground), 0.4);
+    border-radius: var(--inputs-radius);
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+    font: inherit;
+  }
+
+  .mh-look__message {
+    min-height: 2em;
+    margin: 1rem 0 0;
+    color: rgb(var(--color-foreground));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli shop the look",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Lifestyle image", "info": "Portrait 4:5" },
+    { "type": "checkbox", "id": "image_right", "label": "Image on the right (desktop)", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop as a set" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Get the look" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Top, bottom and cover-up, styled together. Pick your sizes and take the whole look to the beach.</p>" },
+    { "type": "text", "id": "choose_label", "label": "Size prompt", "default": "Choose" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add the set to cart" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [{ "type": "product", "id": "product", "label": "Product" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Machhli shop the look",
+      "blocks": [{ "type": "product" }, { "type": "product" }, { "type": "product" }]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,385 @@
+{%- comment -%}
+  Machhli editorial hero: oversized display headline over full-bleed imagery.
+  Layout "slideshow" swipes between slides; "collage" shows slides side by side on desktop
+  (still swipeable on mobile).
+{%- endcomment -%}
+{%- liquid
+  assign slide_count = section.blocks.size
+  case section.settings.height
+    when 'full'
+      assign hero_height = '100svh'
+    when 'large'
+      assign hero_height = '82svh'
+    else
+      assign hero_height = '64svh'
+  endcase
+-%}
+
+<mh-hero
+  class="mh-hero mh-hero--{{ section.settings.layout }}{% if slide_count > 1 %} mh-hero--multi{% endif %}"
+  style="--mh-hero-height: {{ hero_height }}; --mh-hero-cols: {{ slide_count | at_least: 1 }};"
+  data-autoplay="{% if section.settings.autoplay and section.settings.layout == 'slideshow' %}{{ section.settings.autoplay_speed | times: 1000 }}{% endif %}"
+>
+  <div class="mh-hero__track" id="MhHero-{{ section.id }}" tabindex="-1">
+    {%- for block in section.blocks -%}
+      <div
+        class="mh-hero__slide color-{{ block.settings.color_scheme }} mh-hero__slide--{{ block.settings.text_position }}"
+        id="MhHeroSlide-{{ section.id }}-{{ forloop.index }}"
+        role="group"
+        aria-roledescription="slide"
+        aria-label="{{ forloop.index }} / {{ slide_count }}"
+        style="--mh-overlay: {{ block.settings.overlay | divided_by: 100.0 }};"
+        {{ block.shopify_attributes }}
+      >
+        <div class="mh-hero__media">
+          {%- if block.settings.image != blank -%}
+            {%- liquid
+              assign loading = 'lazy'
+              assign priority = 'auto'
+              if forloop.first and section.index == 1
+                assign loading = 'eager'
+                assign priority = 'high'
+              endif
+              if section.settings.layout == 'collage' and slide_count > 1
+                assign vw = 100 | divided_by: slide_count
+                assign sizes = '(min-width: 750px) ' | append: vw | append: 'vw, 100vw'
+              else
+                assign sizes = '100vw'
+              endif
+            -%}
+            <picture>
+              {%- if block.settings.mobile_image != blank -%}
+                <source
+                  media="(max-width: 749px)"
+                  srcset="
+                    {{ block.settings.mobile_image | image_url: width: 500 }} 500w,
+                    {{ block.settings.mobile_image | image_url: width: 750 }} 750w,
+                    {{ block.settings.mobile_image | image_url: width: 1100 }} 1100w,
+                    {{ block.settings.mobile_image | image_url: width: 1500 }} 1500w
+                  "
+                  sizes="100vw"
+                >
+              {%- endif -%}
+              {{
+                block.settings.image
+                | image_url: width: 3000
+                | image_tag:
+                  widths: '500, 750, 1100, 1500, 1800, 2400, 3000',
+                  sizes: sizes,
+                  loading: loading,
+                  fetchpriority: priority,
+                  alt: block.settings.image.alt
+              }}
+            </picture>
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'mh-placeholder' }}
+          {%- endif -%}
+        </div>
+
+        <div class="mh-hero__content">
+          {%- if block.settings.eyebrow != blank -%}
+            <p class="mh-eyebrow">{{ block.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if block.settings.headline != blank -%}
+            {%- if forloop.first and section.index == 1 -%}
+              <h2 class="mh-display mh-hero__headline">{{ block.settings.headline }}</h2>
+            {%- else -%}
+              <p class="mh-display mh-hero__headline">{{ block.settings.headline }}</p>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if block.settings.subtext != blank -%}
+            <div class="mh-tagline mh-hero__subtext">{{ block.settings.subtext }}</div>
+          {%- endif -%}
+          {%- if block.settings.button_label != blank -%}
+            <a
+              class="button mh-hero__button"
+              {% if block.settings.button_link != blank %}
+                href="{{ block.settings.button_link }}"
+              {% else %}
+                role="link" aria-disabled="true"
+              {% endif %}
+            >
+              {{- block.settings.button_label | escape -}}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- if slide_count > 1 -%}
+    <div class="mh-hero__dots{% if section.settings.layout == 'collage' %} mh-hero__dots--mobile{% endif %}">
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="mh-hero__dot"
+          data-index="{{ forloop.index0 }}"
+          aria-controls="MhHeroSlide-{{ section.id }}-{{ forloop.index }}"
+          aria-label="{{ 'sections.slideshow.load_slide' | t }} {{ forloop.index }} {{ 'general.slider.of' | t }} {{ slide_count }}"
+          {% if forloop.first %}
+            aria-current="true"
+          {% endif %}
+        ></button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</mh-hero>
+
+{% javascript %}
+  if (!customElements.get('mh-hero')) {
+    customElements.define(
+      'mh-hero',
+      class MhHero extends HTMLElement {
+        connectedCallback() {
+          this.track = this.querySelector('.mh-hero__track');
+          this.slides = [...this.querySelectorAll('.mh-hero__slide')];
+          this.dots = [...this.querySelectorAll('.mh-hero__dot')];
+          if (this.slides.length < 2) return;
+
+          this.dots.forEach((dot) => dot.addEventListener('click', () => this.go(+dot.dataset.index)));
+          this.observer = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                const i = this.slides.indexOf(e.target);
+                this.current = i;
+                this.dots.forEach((d, j) => d.toggleAttribute('aria-current', i === j));
+              }),
+            { root: this.track, threshold: 0.6 }
+          );
+          this.slides.forEach((s) => this.observer.observe(s));
+
+          const delay = parseInt(this.dataset.autoplay, 10);
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (delay && !reduce) {
+            this.timer = setInterval(() => this.go(((this.current || 0) + 1) % this.slides.length), delay);
+            ['pointerdown', 'focusin'].forEach((ev) => this.addEventListener(ev, () => clearInterval(this.timer)));
+          }
+        }
+
+        disconnectedCallback() {
+          clearInterval(this.timer);
+          this.observer?.disconnect();
+        }
+
+        go(i) {
+          this.track.scrollTo({ left: this.slides[i].offsetLeft, behavior: 'smooth' });
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  .mh-hero {
+    display: block;
+    position: relative;
+  }
+
+  .mh-hero__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    height: var(--mh-hero-height);
+    min-height: 48rem;
+  }
+
+  .mh-hero__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mh-hero__slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    background: rgb(var(--color-background));
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-hero--collage .mh-hero__track {
+      overflow: hidden;
+    }
+
+    .mh-hero--collage .mh-hero__slide {
+      flex: 1 1 calc(100% / var(--mh-hero-cols));
+    }
+
+    .mh-hero--collage .mh-hero__slide .mh-display {
+      font-size: clamp(4rem, calc(12vw / var(--mh-hero-cols)), 14rem);
+    }
+
+    .mh-hero__dots--mobile {
+      display: none;
+    }
+  }
+
+  .mh-hero__media,
+  .mh-hero__media picture,
+  .mh-hero__media img,
+  .mh-hero__media .mh-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mh-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(var(--mh-cocoa), var(--mh-overlay));
+  }
+
+  .mh-hero__content {
+    position: relative;
+    z-index: 1;
+    padding: calc(var(--header-height, 8rem) + 2rem) 2rem 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+    max-width: 120rem;
+  }
+
+  .mh-hero__slide--bottom-left {
+    justify-content: flex-end;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .mh-hero__slide--bottom-left .mh-hero__content {
+    align-items: flex-start;
+  }
+
+  .mh-hero__slide--bottom-center {
+    justify-content: flex-end;
+  }
+
+  .mh-hero__headline {
+    color: rgb(var(--color-foreground));
+  }
+
+  .mh-hero__subtext {
+    color: rgb(var(--color-foreground));
+    max-width: 52rem;
+  }
+
+  .mh-hero__subtext p {
+    margin: 0;
+  }
+
+  .mh-hero__dots {
+    position: absolute;
+    bottom: 2rem;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    z-index: 2;
+  }
+
+  .mh-hero__dot {
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 0.1rem solid rgb(var(--mh-sand));
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .mh-hero__dot[aria-current] {
+    background: rgb(var(--mh-sand));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli hero",
+  "tag": "section",
+  "class": "section mh-hero-section",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "slideshow", "label": "Slideshow" },
+        { "value": "collage", "label": "Collage (side by side on desktop)" }
+      ],
+      "default": "slideshow"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "full", "label": "Full screen" },
+        { "value": "large", "label": "Large" },
+        { "value": "medium", "label": "Medium" }
+      ],
+      "default": "full"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slides every",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Landscape, at least 2400px wide" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile image", "info": "Portrait, 4:5 or 9:16. Falls back to the main image." },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New season" },
+        { "type": "inline_richtext", "id": "headline", "label": "Headline", "default": "Indian Summer" },
+        { "type": "inline_richtext", "id": "subtext", "label": "Subtext", "default": "Swim • Resort • Escape" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop swim" },
+        { "type": "url", "id": "button_link", "label": "Button link" },
+        {
+          "type": "select",
+          "id": "text_position",
+          "label": "Text position",
+          "options": [
+            { "value": "center", "label": "Centre" },
+            { "value": "bottom-center", "label": "Bottom centre" },
+            { "value": "bottom-left", "label": "Bottom left" }
+          ],
+          "default": "center"
+        },
+        { "type": "range", "id": "overlay", "label": "Image darkening", "min": 0, "max": 70, "step": 5, "unit": "%", "default": 20 },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "info": "Text and button colours; background shows when there is no image.", "default": "scheme-2" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Machhli hero",
+      "blocks": [{ "type": "slide" }]
+    }
+  ]
+}
+{% endschema %}

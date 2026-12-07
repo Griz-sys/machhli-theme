@@ -1,0 +1,203 @@
+{%- comment -%}
+  Shop by coverage: tiles linking to the Swim collection filtered by the product metafield
+  custom.coverage (Search & Discovery filter → URL ?filter.p.m.custom.coverage=Value).
+  The tile "filter value" must exactly match the metafield value (e.g. Minimal).
+{%- endcomment -%}
+{%- assign base_url = section.settings.collection.url | default: '/collections/swim' -%}
+<div
+  class="mh-coverage color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width">
+    <div class="mh-coverage__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="mh-heading">{{ section.settings.heading }}</h2>
+    </div>
+
+    <ul class="mh-coverage__tiles list-unstyled" role="list" style="--mh-tiles: {{ section.blocks.size | at_least: 1 }};">
+      {%- for block in section.blocks -%}
+        {%- assign value = block.settings.filter_value | default: block.settings.label -%}
+        <li class="mh-coverage__tile color-{{ block.settings.color_scheme }}" {{ block.shopify_attributes }}>
+          <a href="{{ base_url }}?filter.p.m.custom.coverage={{ value | url_encode }}" class="mh-coverage__link">
+            <div class="mh-coverage__media">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1000
+                  | image_tag:
+                    widths: '300, 500, 750, 1000',
+                    sizes: '(min-width: 750px) 33vw, 50vw',
+                    loading: 'lazy',
+                    alt: block.settings.label
+                }}
+              {%- else -%}
+                <div class="mh-coverage__icon-wrap">
+                  {%- render 'mh-icon', name: block.settings.icon -%}
+                </div>
+              {%- endif -%}
+            </div>
+            <div class="mh-coverage__label">
+              <span class="mh-coverage__title">{{ block.settings.label | escape }}</span>
+              {%- if block.settings.description != blank -%}
+                <span class="mh-coverage__desc">{{ block.settings.description | escape }}</span>
+              {%- endif -%}
+            </div>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-coverage__header {
+    margin-bottom: 3rem;
+  }
+
+  .mh-coverage__tiles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-coverage__tiles {
+      grid-template-columns: repeat(var(--mh-tiles), 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .mh-coverage__tile {
+    background: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+
+  .mh-coverage__link {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-coverage__link {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mh-coverage__media {
+    aspect-ratio: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-coverage__media {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .mh-coverage__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .mh-coverage__link:hover .mh-coverage__media img {
+    transform: scale(1.04);
+  }
+
+  .mh-coverage__icon-wrap {
+    --mh-icon-size: 45%;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mh-coverage__icon-wrap .mh-icon {
+    width: 45%;
+    height: 45%;
+  }
+
+  .mh-coverage__label {
+    padding: 1.6rem 2rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .mh-coverage__title {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(2.6rem, 4vw, 4rem);
+    line-height: 1;
+    letter-spacing: var(--mh-heading-tracking);
+  }
+
+  .mh-coverage__desc {
+    font-size: 1.4rem;
+    opacity: 0.85;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli shop by coverage",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Find your fit /" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Shop by coverage" },
+    { "type": "collection", "id": "collection", "label": "Collection to filter", "info": "Usually Swim. Needs the Coverage filter enabled in Search & Discovery." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Coverage tile",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Minimal" },
+        { "type": "text", "id": "filter_value", "label": "Filter value", "info": "Must match the product metafield custom.coverage exactly. Defaults to the label." },
+        { "type": "text", "id": "description", "label": "Short description" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Optional. Without an image, the brand icon shows." },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Brand icon",
+          "options": [
+            { "value": "sun", "label": "Sun with eye" },
+            { "value": "chilli", "label": "Chilli" },
+            { "value": "starfish", "label": "Starfish" },
+            { "value": "citrus", "label": "Citrus slice" },
+            { "value": "smile", "label": "Dotted smile" }
+          ],
+          "default": "chilli"
+        },
+        { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-2" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Machhli shop by coverage",
+      "blocks": [
+        { "type": "tile", "settings": { "label": "Minimal", "description": "Cheeky cuts, more sun", "icon": "chilli", "color_scheme": "scheme-2" } },
+        { "type": "tile", "settings": { "label": "Moderate", "description": "Balanced, everyday coverage", "icon": "citrus", "color_scheme": "scheme-5" } },
+        { "type": "tile", "settings": { "label": "Full", "description": "Secure, sculpted, swim-ready", "icon": "starfish", "color_scheme": "scheme-3" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

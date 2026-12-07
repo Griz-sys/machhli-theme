@@ -1,0 +1,145 @@
+{%- comment -%}
+  Instagram-style strip: 4–6 images chosen in the editor (no API), handle and follow button.
+{%- endcomment -%}
+{%- assign follow_url = section.settings.follow_link | default: settings.social_instagram_link -%}
+<div
+  class="mh-social color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width mh-social__header">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="mh-heading">{{ section.settings.handle | escape }}</h2>
+    </div>
+    {%- if section.settings.button_label != blank and follow_url != blank -%}
+      <a href="{{ follow_url }}" class="button" target="_blank" rel="noopener">
+        {{- section.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
+  </div>
+
+  <ul class="mh-social__grid list-unstyled" role="list" style="--mh-social-cols: {{ section.blocks.size | at_least: 1 }};">
+    {%- for block in section.blocks -%}
+      {%- assign tile_link = block.settings.link | default: follow_url -%}
+      <li class="mh-social__tile" {{ block.shopify_attributes }}>
+        {%- if tile_link != blank -%}<a href="{{ tile_link }}" target="_blank" rel="noopener" class="mh-social__link">{%- endif -%}
+        {%- if block.settings.image != blank -%}
+          {{
+            block.settings.image
+            | image_url: width: 800
+            | image_tag:
+              widths: '200, 300, 400, 600, 800',
+              sizes: '(min-width: 990px) 17vw, 33vw',
+              loading: 'lazy'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'mh-placeholder' }}
+        {%- endif -%}
+        {%- if block.settings.caption != blank -%}
+          <span class="mh-social__caption">{{ block.settings.caption | escape }}</span>
+        {%- endif -%}
+        {%- if tile_link != blank -%}</a>{%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .mh-social__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .mh-social__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    .mh-social__grid {
+      grid-template-columns: repeat(var(--mh-social-cols), 1fr);
+    }
+  }
+
+  .mh-social__tile {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  .mh-social__link {
+    display: block;
+    height: 100%;
+  }
+
+  .mh-social__tile img,
+  .mh-social__tile .mh-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .mh-social__link:hover img {
+    transform: scale(1.05);
+  }
+
+  .mh-social__caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgb(var(--mh-sand));
+    font-weight: 500;
+    font-size: clamp(1.3rem, 2vw, 1.8rem);
+    text-shadow: 0 0.1rem 0.6rem rgba(var(--mh-cocoa), 0.5);
+    pointer-events: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli social banner",
+  "tag": "section",
+  "class": "section",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Follow the summer" },
+    { "type": "text", "id": "handle", "label": "Handle", "default": "@machhli" },
+    { "type": "url", "id": "follow_link", "label": "Follow link", "info": "Defaults to the Instagram link in Theme settings > Social media" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Follow us" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Square crop works best" },
+        { "type": "text", "id": "caption", "label": "Overlay word", "info": "Optional, e.g. Swim / Resort / Escape" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Optional, e.g. the Instagram post. Defaults to the follow link." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Machhli social banner",
+      "blocks": [
+        { "type": "image" }, { "type": "image", "settings": { "caption": "Swim" } }, { "type": "image" },
+        { "type": "image", "settings": { "caption": "Resort" } }, { "type": "image" }, { "type": "image", "settings": { "caption": "Escape" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

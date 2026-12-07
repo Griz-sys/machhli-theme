@@ -1,0 +1,244 @@
+{%- comment -%}
+  Two-panel band: early-access newsletter (left) + brand story (right). Stacks on mobile.
+  Sign-ups are saved as customers tagged "newsletter" (Shopify customer form).
+{%- endcomment -%}
+<div
+  class="mh-discovery{% if section.settings.swap %} mh-discovery--swap{% endif %}"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="mh-discovery__panel mh-discovery__signup color-{{ section.settings.signup_scheme }} gradient mh-section-pad">
+    <div class="mh-discovery__inner">
+      {%- if section.settings.signup_icon != 'none' -%}
+        {%- render 'mh-icon', name: section.settings.signup_icon, class: 'mh-discovery__icon' -%}
+      {%- endif -%}
+      {%- if section.settings.signup_eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.signup_eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="mh-heading">{{ section.settings.signup_heading }}</h2>
+      {%- if section.settings.signup_text != blank -%}
+        <div class="mh-discovery__text rte">{{ section.settings.signup_text }}</div>
+      {%- endif -%}
+
+      {%- assign form_id = 'MhNewsletter-' | append: section.id -%}
+      {%- form 'customer', id: form_id, class: 'mh-newsletter' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter,early-access">
+        {%- if form.posted_successfully? -%}
+          <p class="mh-newsletter__success" role="status" tabindex="-1" autofocus>
+            {{ section.settings.success_message | escape }}
+          </p>
+        {%- else -%}
+          <div class="mh-newsletter__row">
+            <label class="visually-hidden" for="MhNewsletterEmail-{{ section.id }}">
+              {{- 'newsletter.label' | t -}}
+            </label>
+            <input
+              id="MhNewsletterEmail-{{ section.id }}"
+              class="mh-newsletter__input"
+              type="email"
+              name="contact[email]"
+              value="{{ form.email }}"
+              autocorrect="off"
+              autocapitalize="off"
+              autocomplete="email"
+              placeholder="{{ 'newsletter.label' | t }}"
+              required
+              {% if form.errors %}
+                aria-invalid="true" aria-describedby="MhNewsletterError-{{ section.id }}"
+              {% endif %}
+            >
+            <button type="submit" class="button mh-newsletter__button">
+              {{- section.settings.button_label | escape -}}
+            </button>
+          </div>
+          {%- if form.errors -%}
+            <p class="mh-newsletter__error" id="MhNewsletterError-{{ section.id }}">
+              {{- form.errors.translated_fields.email | capitalize }}
+              {{ form.errors.messages.email -}}
+            </p>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+
+  <div class="mh-discovery__panel mh-discovery__story color-{{ section.settings.story_scheme }} gradient mh-section-pad">
+    <div class="mh-discovery__inner">
+      {%- if section.settings.story_eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.story_eyebrow | escape }}</p>
+      {%- endif -%}
+      <p class="mh-discovery__statement">{{ section.settings.story_heading }}</p>
+      {%- if section.settings.story_text != blank -%}
+        <div class="mh-discovery__text rte">{{ section.settings.story_text }}</div>
+      {%- endif -%}
+      {%- if section.settings.story_link_label != blank and section.settings.story_link != blank -%}
+        <a href="{{ section.settings.story_link }}" class="link mh-discovery__link">
+          {{- section.settings.story_link_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-discovery {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-discovery {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .mh-discovery--swap .mh-discovery__signup {
+      order: 2;
+    }
+  }
+
+  .mh-discovery__panel {
+    display: flex;
+    align-items: center;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    .mh-discovery__panel {
+      padding-left: 6rem;
+      padding-right: 6rem;
+    }
+  }
+
+  .mh-discovery__inner {
+    max-width: 56rem;
+    width: 100%;
+  }
+
+  .mh-discovery__icon {
+    --mh-icon-size: 5.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .mh-discovery__text {
+    margin-top: 1.6rem;
+    color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .mh-discovery__statement {
+    font-family: var(--font-heading-family);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(2.8rem, 6vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: var(--mh-heading-tracking);
+    margin: 0;
+    color: rgb(var(--color-foreground));
+  }
+
+  .mh-discovery__statement em {
+    font-family: var(--font-body-family);
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .mh-discovery__link {
+    display: inline-block;
+    margin-top: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 1.3rem;
+    color: rgb(var(--color-foreground));
+  }
+
+  .mh-newsletter {
+    margin-top: 2.4rem;
+  }
+
+  .mh-newsletter__row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    .mh-newsletter__row {
+      flex-direction: row;
+    }
+  }
+
+  .mh-newsletter__input {
+    flex: 1;
+    min-height: 4.8rem;
+    padding: 0 2rem;
+    border-radius: var(--inputs-radius);
+    border: 0.1rem solid rgba(var(--color-foreground), 0.5);
+    background: transparent;
+    color: rgb(var(--color-foreground));
+    font: inherit;
+    font-size: 1.6rem;
+  }
+
+  .mh-newsletter__input::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .mh-newsletter__success,
+  .mh-newsletter__error {
+    margin: 1rem 0 0;
+    color: rgb(var(--color-foreground));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli brand discovery",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "checkbox", "id": "swap", "label": "Put sign-up on the right", "default": false },
+    { "type": "header", "content": "Early access panel" },
+    { "type": "color_scheme", "id": "signup_scheme", "label": "Colour scheme", "default": "scheme-2" },
+    {
+      "type": "select",
+      "id": "signup_icon",
+      "label": "Brand icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "sun", "label": "Sun with eye" },
+        { "value": "chilli", "label": "Chilli" },
+        { "value": "starfish", "label": "Starfish" },
+        { "value": "citrus", "label": "Citrus slice" },
+        { "value": "smile", "label": "Dotted smile" }
+      ],
+      "default": "sun"
+    },
+    { "type": "text", "id": "signup_eyebrow", "label": "Eyebrow", "default": "Early access" },
+    { "type": "inline_richtext", "id": "signup_heading", "label": "Heading", "default": "Be first in the water" },
+    { "type": "richtext", "id": "signup_text", "label": "Text", "default": "<p>Get early access to new drops, limited collections and exclusive offers.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign me up" },
+    { "type": "text", "id": "success_message", "label": "Success message", "default": "You're on the list. See you by the water." },
+    { "type": "header", "content": "Brand story panel" },
+    { "type": "color_scheme", "id": "story_scheme", "label": "Colour scheme", "default": "scheme-1" },
+    { "type": "text", "id": "story_eyebrow", "label": "Eyebrow", "default": "Our story /" },
+    {
+      "type": "inline_richtext",
+      "id": "story_heading",
+      "label": "Statement",
+      "info": "Use italic for a lighter accent word.",
+      "default": "Swimwear that feels as good as it <em>looks</em>, made for every body."
+    },
+    {
+      "type": "richtext",
+      "id": "story_text",
+      "label": "Text",
+      "default": "<p>Machhli started with two best friends asking a simple question: why was it so hard to find swimwear that felt good to wear? Inspired by the colours, energy and nostalgia of an Indian summer, we design playful, inclusive pieces that are unapologetically you.</p>"
+    },
+    { "type": "text", "id": "story_link_label", "label": "Link label", "default": "Read our story" },
+    { "type": "url", "id": "story_link", "label": "Link" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 }
+  ],
+  "presets": [{ "name": "Machhli brand discovery" }]
+}
+{% endschema %}

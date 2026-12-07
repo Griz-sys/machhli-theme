@@ -1,0 +1,135 @@
+{%- comment -%}
+  Escape teaser: 3 featured reviews/UGC as polaroid cards + button to the Escape page.
+  Source: reviews picked in the editor, else the newest "review" metaobjects, else SAMPLE cards.
+{%- endcomment -%}
+<div
+  class="mh-escape-teaser color-{{ section.settings.color_scheme }} gradient mh-section-pad"
+  style="--mh-pad-top: {{ section.settings.padding_top }}px; --mh-pad-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="page-width">
+    <div class="mh-escape-teaser__header">
+      {%- render 'mh-icon', name: section.settings.icon, class: 'mh-escape-teaser__icon' -%}
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="mh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="mh-heading">{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="rte mh-escape-teaser__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- liquid
+      assign reviews = section.settings.reviews
+      if reviews == blank
+        assign reviews = metaobjects.review.values
+      endif
+    -%}
+    <div class="mh-escape-teaser__cards">
+      {%- if reviews.size > 0 -%}
+        {%- for review in reviews limit: 3 -%}
+          {%- render 'mh-review-card', review: review, index: forloop.index, sizes: '(min-width: 750px) 30vw, 80vw' -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..3) -%}
+          {%- render 'mh-review-card', index: i, sizes: '(min-width: 750px) 30vw, 80vw' -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="mh-escape-teaser__actions">
+        <a href="{{ section.settings.button_link | default: '/pages/escape' }}" class="button">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .mh-escape-teaser__header {
+    text-align: center;
+    max-width: 64rem;
+    margin: 0 auto 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mh-escape-teaser__icon {
+    margin-bottom: 1.6rem;
+  }
+
+  .mh-escape-teaser__text {
+    margin-top: 1.2rem;
+  }
+
+  .mh-escape-teaser__cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    gap: 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 1rem 0.4rem 2rem;
+  }
+
+  .mh-escape-teaser__cards > * {
+    scroll-snap-align: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .mh-escape-teaser__cards {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4rem;
+      overflow: visible;
+    }
+  }
+
+  .mh-escape-teaser__actions {
+    text-align: center;
+    margin-top: 3rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Machhli escape teaser",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Brand icon",
+      "options": [
+        { "value": "sun", "label": "Sun with eye" },
+        { "value": "chilli", "label": "Chilli" },
+        { "value": "starfish", "label": "Starfish" },
+        { "value": "citrus", "label": "Citrus slice" },
+        { "value": "smile", "label": "Dotted smile" }
+      ],
+      "default": "starfish"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Escape /" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Postcards from your summer" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Real girls, real trips, real Machhli.</p>" },
+    {
+      "type": "metaobject_list",
+      "id": "reviews",
+      "label": "Featured reviews",
+      "metaobject_type": "review",
+      "limit": 3,
+      "info": "Leave empty to show the latest reviews."
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "See all escapes" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to /pages/escape" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-5" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "label": "Top", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 80 }
+  ],
+  "presets": [{ "name": "Machhli escape teaser" }]
+}
+{% endschema %}

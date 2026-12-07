@@ -1,0 +1,66 @@
+{% doc %}
+  Polaroid-style review card. Reads a "review" metaobject (fields: name, city, photo, rating,
+  quote, product, trip). With no review, renders a clearly marked SAMPLE card.
+
+  @param {object} [review] - A review metaobject entry
+  @param {number} [index] - Position, used for the scrapbook tilt and sample copy
+  @param {string} [sizes] - Image sizes attribute
+
+  @example
+  {% render 'mh-review-card', review: review, index: forloop.index %}
+{% enddoc %}
+{%- liquid
+  assign index = index | default: 1
+  assign tilt = index | modulo: 4
+  if review != blank
+    assign photo = review.photo.value
+    assign name = review.name.value
+    assign city = review.city.value
+    assign quote = review.quote.value
+    assign trip = review.trip.value
+    assign product = review.product.value
+    assign stars = review.rating.value.rating | default: review.rating.value | default: 5 | round
+  else
+    assign samples = 'Felt like me, in every photo.|Finally a fit made for Indian bodies.|Packed one bag. Wore Machhli every day.' | split: '|'
+    assign names = 'Aanya|Meher|Zoya' | split: '|'
+    assign cities = 'Mumbai|Bengaluru|Delhi' | split: '|'
+    assign trips = 'Gokarna|Andamans|Goa' | split: '|'
+    assign i = index | minus: 1 | modulo: 3
+    assign quote = samples[i]
+    assign name = names[i] | append: ' (sample)'
+    assign city = cities[i]
+    assign trip = trips[i]
+    assign stars = 5
+  endif
+-%}
+<figure class="mh-polaroid mh-polaroid--tilt-{{ tilt }}">
+  <div class="mh-polaroid__photo">
+    {%- if photo != blank -%}
+      {{
+        photo
+        | image_url: width: 900
+        | image_tag: widths: '300, 450, 600, 900', sizes: sizes, loading: 'lazy', alt: photo.alt
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'mh-placeholder' }}
+    {%- endif -%}
+    {%- if trip != blank -%}
+      <span class="mh-polaroid__stamp">{{ trip | escape }}</span>
+    {%- endif -%}
+  </div>
+  <figcaption class="mh-polaroid__caption">
+    <span class="mh-polaroid__stars" role="img" aria-label="{{ stars }} / 5">
+      {%- for s in (1..5) -%}
+        <span{% if s > stars %} class="mh-polaroid__star--off"{% endif %} aria-hidden="true">★</span>
+      {%- endfor -%}
+    </span>
+    <blockquote class="mh-polaroid__quote">“{{ quote | escape }}”</blockquote>
+    <p class="mh-polaroid__who">
+      {{- name | escape -}}
+      {%- if city != blank %}, {{ city | escape }}{% endif -%}
+    </p>
+    {%- if product != blank -%}
+      <a href="{{ product.url }}" class="mh-polaroid__product link">Wearing {{ product.title | escape }}</a>
+    {%- endif -%}
+  </figcaption>
+</figure>

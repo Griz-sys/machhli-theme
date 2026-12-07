@@ -1,75 +1,204 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "mh-hero",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "s1": {
+          "type": "slide",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "eyebrow": "New season",
+            "headline": "Indian Summer",
+            "subtext": "Swim • Resort • Escape",
+            "button_label": "Shop swim",
+            "button_link": "shopify://collections/swim",
+            "text_position": "center",
+            "overlay": 20,
+            "color_scheme": "scheme-2"
           }
         },
-        "button": {
-          "type": "buttons",
+        "s2": {
+          "type": "slide",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "eyebrow": "Resort",
+            "headline": "Sun Drunk",
+            "subtext": "Sarongs, cover-ups and everything after the swim",
+            "button_label": "Shop resort",
+            "button_link": "shopify://collections/resort",
+            "text_position": "bottom-left",
+            "overlay": 20,
+            "color_scheme": "scheme-3"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "s1",
+        "s2"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "layout": "slideshow",
+        "height": "full",
+        "autoplay": false,
+        "autoplay_speed": 6
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "discovery": {
+      "type": "mh-brand-discovery",
+      "settings": {}
+    },
+    "split": {
+      "type": "mh-split-shop",
+      "blocks": {
+        "c1": {
+          "type": "column",
+          "settings": {
+            "title": "Bikini",
+            "collection": "bikini",
+            "link_label": "Shop bikinis",
+            "color_scheme": "scheme-1"
+          }
+        },
+        "c2": {
+          "type": "column",
+          "settings": {
+            "title": "Monokini",
+            "collection": "monokini",
+            "link_label": "Shop monokinis",
+            "color_scheme": "scheme-1"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2"
+      ],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "products_to_show": 6
       }
+    },
+    "look": {
+      "type": "mh-shop-the-look",
+      "blocks": {
+        "p1": {
+          "type": "product",
+          "settings": {}
+        },
+        "p2": {
+          "type": "product",
+          "settings": {}
+        },
+        "p3": {
+          "type": "product",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "color_scheme": "scheme-10"
+      }
+    },
+    "escape": {
+      "type": "mh-escape-teaser",
+      "settings": {
+        "color_scheme": "scheme-5",
+        "button_link": "shopify://pages/escape"
+      }
+    },
+    "coverage": {
+      "type": "mh-coverage",
+      "blocks": {
+        "t1": {
+          "type": "tile",
+          "settings": {
+            "label": "Minimal",
+            "description": "Cheeky cuts, more sun",
+            "icon": "chilli",
+            "color_scheme": "scheme-2"
+          }
+        },
+        "t2": {
+          "type": "tile",
+          "settings": {
+            "label": "Moderate",
+            "description": "Balanced, everyday coverage",
+            "icon": "citrus",
+            "color_scheme": "scheme-5"
+          }
+        },
+        "t3": {
+          "type": "tile",
+          "settings": {
+            "label": "Full",
+            "description": "Secure, sculpted, swim-ready",
+            "icon": "starfish",
+            "color_scheme": "scheme-3"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "collection": "swim"
+      }
+    },
+    "social": {
+      "type": "mh-social",
+      "blocks": {
+        "i1": {
+          "type": "image",
+          "settings": {}
+        },
+        "i2": {
+          "type": "image",
+          "settings": {
+            "caption": "Swim"
+          }
+        },
+        "i3": {
+          "type": "image",
+          "settings": {}
+        },
+        "i4": {
+          "type": "image",
+          "settings": {
+            "caption": "Resort"
+          }
+        },
+        "i5": {
+          "type": "image",
+          "settings": {}
+        },
+        "i6": {
+          "type": "image",
+          "settings": {
+            "caption": "Escape"
+          }
+        }
+      },
+      "block_order": [
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6"
+      ],
+      "settings": {}
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "discovery",
+    "split",
+    "look",
+    "escape",
+    "coverage",
+    "social"
   ]
 }
