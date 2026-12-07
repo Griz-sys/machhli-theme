@@ -1,9 +1,9 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "Dawn",
+    "theme_name": "Machhli",
     "theme_version": "16.2.0",
-    "theme_author": "Shopify",
+    "theme_author": "Machhli (built on Shopify Dawn)",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://support.shopify.com/"
   },
@@ -24,6 +24,13 @@
         "default": 100,
         "unit": "px",
         "label": "t:settings_schema.logo.settings.logo_width.label"
+      },
+      {
+        "type": "checkbox",
+        "id": "mh_use_svg_logos",
+        "default": false,
+        "label": "Use SVG logo files",
+        "info": "Turn on after adding assets/logo-wordmark.svg and assets/logo-monogram.svg (use fill=\"currentColor\" so they recolour per scheme). Until then a text placeholder shows. An uploaded logo image above overrides the wordmark."
       },
       {
         "type": "image_picker",
@@ -98,6 +105,118 @@
           "on_secondary_button": "secondary_button_label",
           "secondary_button_border": "secondary_button_label"
         }
+      }
+    ]
+  },
+  {
+    "name": "Machhli brand",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Typography"
+      },
+      {
+        "type": "checkbox",
+        "id": "mh_use_clarendon",
+        "default": false,
+        "label": "Use Clarendon Black for headings",
+        "info": "Turn on only after uploading a licensed webfont to assets/clarendon-black.woff2. Otherwise the heading font picked under Typography is used."
+      },
+      {
+        "type": "checkbox",
+        "id": "mh_system_body_font",
+        "default": true,
+        "label": "Use SF Pro system stack for body text",
+        "info": "Apple devices show SF Pro; others get Inter (if installed) or the system font. Turn off to use the body font picked under Typography."
+      },
+      {
+        "type": "range",
+        "id": "mh_heading_tracking",
+        "min": -6,
+        "max": 2,
+        "step": 1,
+        "default": -2,
+        "unit": "%",
+        "label": "Heading letter spacing"
+      },
+      {
+        "type": "header",
+        "content": "Brand icons"
+      },
+      {
+        "type": "checkbox",
+        "id": "mh_use_svg_icons",
+        "default": false,
+        "label": "Use SVG brand icons",
+        "info": "Turn on after adding assets/icon-mh-sun.svg, icon-mh-chilli.svg, icon-mh-starfish.svg, icon-mh-citrus.svg and icon-mh-smile.svg (fill=\"currentColor\"). Until then simple placeholder drawings show."
+      },
+      {
+        "type": "header",
+        "content": "Brand palette"
+      },
+      {
+        "type": "paragraph",
+        "content": "Used for icons, badges and accents. Section backgrounds and text come from the colour schemes under Colors."
+      },
+      {
+        "type": "color",
+        "id": "mh_red",
+        "label": "Machhli red (primary)",
+        "default": "#BF1B2C"
+      },
+      {
+        "type": "color",
+        "id": "mh_berry",
+        "label": "Berry",
+        "default": "#D12C4A"
+      },
+      {
+        "type": "color",
+        "id": "mh_chilli",
+        "label": "Chilli red",
+        "default": "#ED1C24"
+      },
+      {
+        "type": "color",
+        "id": "mh_sun",
+        "label": "Sun orange",
+        "default": "#E07534"
+      },
+      {
+        "type": "color",
+        "id": "mh_olive",
+        "label": "Olive",
+        "default": "#4D4521"
+      },
+      {
+        "type": "color",
+        "id": "mh_sage",
+        "label": "Sage",
+        "default": "#95A05F"
+      },
+      {
+        "type": "color",
+        "id": "mh_cocoa",
+        "label": "Cocoa",
+        "default": "#2C1C14"
+      },
+      {
+        "type": "color",
+        "id": "mh_ocean",
+        "label": "Ocean blue",
+        "default": "#2C3792"
+      },
+      {
+        "type": "color",
+        "id": "mh_lime",
+        "label": "Lime (accent only)",
+        "default": "#CCE310"
+      },
+      {
+        "type": "color",
+        "id": "mh_sand",
+        "label": "Off-white / sand",
+        "default": "#F4F1EA"
       }
     ]
   },

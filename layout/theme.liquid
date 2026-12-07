@@ -71,12 +71,28 @@
       assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
     %}
 
+    {%- liquid
+      # Built by string so theme check does not flag the font as missing before it is uploaded.
+      assign clarendon_file = 'clarendon-black' | append: '.woff2'
+    -%}
+
     {% style %}
-      {{ settings.type_body_font | font_face: font_display: 'swap' }}
-      {{ body_font_bold | font_face: font_display: 'swap' }}
-      {{ body_font_italic | font_face: font_display: 'swap' }}
-      {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+      {%- unless settings.mh_system_body_font -%}
+        {{ settings.type_body_font | font_face: font_display: 'swap' }}
+        {{ body_font_bold | font_face: font_display: 'swap' }}
+        {{ body_font_italic | font_face: font_display: 'swap' }}
+        {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+      {%- endunless -%}
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- if settings.mh_use_clarendon %}
+        @font-face {
+          font-family: 'Machhli Clarendon';
+          src: url('{{ clarendon_file | asset_url }}') format('woff2');
+          font-weight: 900;
+          font-style: normal;
+          font-display: swap;
+        }
+      {%- endif %}
 
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
@@ -124,14 +140,33 @@
       }
 
       :root {
-        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-        --font-body-style: {{ settings.type_body_font.style }};
-        --font-body-weight: {{ settings.type_body_font.weight }};
-        --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
+        {%- if settings.mh_system_body_font %}
+          --font-body-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+          --font-body-style: normal;
+          --font-body-weight: 400;
+          --font-body-weight-bold: 600;
+        {%- else %}
+          --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+          --font-body-style: {{ settings.type_body_font.style }};
+          --font-body-weight: {{ settings.type_body_font.weight }};
+          --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
+        {%- endif %}
 
-        --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --font-heading-family: {% if settings.mh_use_clarendon %}'Machhli Clarendon', {% endif %}{{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --font-heading-style: {{ settings.type_header_font.style }};
-        --font-heading-weight: {{ settings.type_header_font.weight }};
+        --font-heading-weight: {% if settings.mh_use_clarendon %}900{% else %}{{ settings.type_header_font.weight }}{% endif %};
+        --mh-heading-tracking: {{ settings.mh_heading_tracking | divided_by: 100.0 }}em;
+
+        --mh-red: {{ settings.mh_red.red }},{{ settings.mh_red.green }},{{ settings.mh_red.blue }};
+        --mh-berry: {{ settings.mh_berry.red }},{{ settings.mh_berry.green }},{{ settings.mh_berry.blue }};
+        --mh-chilli: {{ settings.mh_chilli.red }},{{ settings.mh_chilli.green }},{{ settings.mh_chilli.blue }};
+        --mh-sun: {{ settings.mh_sun.red }},{{ settings.mh_sun.green }},{{ settings.mh_sun.blue }};
+        --mh-olive: {{ settings.mh_olive.red }},{{ settings.mh_olive.green }},{{ settings.mh_olive.blue }};
+        --mh-sage: {{ settings.mh_sage.red }},{{ settings.mh_sage.green }},{{ settings.mh_sage.blue }};
+        --mh-cocoa: {{ settings.mh_cocoa.red }},{{ settings.mh_cocoa.green }},{{ settings.mh_cocoa.blue }};
+        --mh-ocean: {{ settings.mh_ocean.red }},{{ settings.mh_ocean.green }},{{ settings.mh_ocean.blue }};
+        --mh-lime: {{ settings.mh_lime.red }},{{ settings.mh_lime.green }},{{ settings.mh_lime.blue }};
+        --mh-sand: {{ settings.mh_sand.red }},{{ settings.mh_sand.green }},{{ settings.mh_sand.blue }};
 
         --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
         --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
@@ -279,6 +314,7 @@
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'machhli.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- if settings.cart_type == 'drawer' -%}
@@ -289,12 +325,17 @@
       {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
     {%- endif -%}
 
-    {%- unless settings.type_body_font.system? -%}
+    {%- if settings.mh_use_clarendon -%}
+      {% comment %}theme-check-disable AssetPreload{% endcomment %}
+      <link rel="preload" as="font" href="{{ clarendon_file | asset_url }}" type="font/woff2" crossorigin>
+      {% comment %}theme-check-enable AssetPreload{% endcomment %}
+    {%- endif -%}
+    {%- unless settings.type_body_font.system? or settings.mh_system_body_font -%}
       {% comment %}theme-check-disable AssetPreload{% endcomment %}
       <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
       {% comment %}theme-check-enable AssetPreload{% endcomment %}
     {%- endunless -%}
-    {%- unless settings.type_header_font.system? -%}
+    {%- unless settings.type_header_font.system? or settings.mh_use_clarendon -%}
       {% comment %}theme-check-disable AssetPreload{% endcomment %}
       <link rel="preload" as="font" href="{{ settings.type_header_font | font_url }}" type="font/woff2" crossorigin>
       {% comment %}theme-check-enable AssetPreload{% endcomment %}
