@@ -121,6 +121,8 @@
                               width: settings.brand_image_width
                           }}
                         </div>
+                      {%- else -%}
+                        {%- render 'mh-logo', variant: block.settings.logo_variant, width: block.settings.logo_width -%}
                       {%- endif -%}
                       {%- if settings.brand_headline != blank -%}
                         <h2 class="footer-block__heading rte">{{ settings.brand_headline }}</h2>
@@ -299,6 +301,9 @@
     </div>
     <div class="footer__content-bottom-wrapper page-width{% if section.settings.enable_country_selector == false and section.settings.enable_language_selector == false %} footer__content-bottom-wrapper--center{% endif %}">
       <div class="footer__copyright caption">
+        {%- if section.settings.tagline != blank -%}
+          <p class="mh-tagline mh-footer-tagline">{{ section.settings.tagline | escape }}</p>
+        {%- endif -%}
         <small class="copyright__content"
           >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
         </small>
@@ -353,6 +358,26 @@
         {
           "type": "paragraph",
           "content": "t:sections.footer.blocks.brand_information.settings.paragraph.content"
+        },
+        {
+          "type": "select",
+          "id": "logo_variant",
+          "label": "Logo (shown when no brand image is set)",
+          "options": [
+            { "value": "wordmark", "label": "Wordmark (machhli)" },
+            { "value": "monogram", "label": "Monogram (m)" }
+          ],
+          "default": "wordmark"
+        },
+        {
+          "type": "range",
+          "id": "logo_width",
+          "min": 40,
+          "max": 300,
+          "step": 10,
+          "unit": "px",
+          "label": "Logo width",
+          "default": 180
         },
         {
           "type": "checkbox",
@@ -478,6 +503,12 @@
       "default": true,
       "label": "t:sections.footer.settings.enable_language_selector.label",
       "info": "t:sections.footer.settings.enable_language_selector.info"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Swim • Resort • Escape"
     },
     {
       "type": "checkbox",

@@ -1,0 +1,43 @@
+{% doc %}
+  Machhli logo. Priority: uploaded logo image (wordmark only) > SVG asset (when "Use SVG logo files" is on)
+  > text PLACEHOLDER. SVG files: assets/logo-wordmark.svg and assets/logo-monogram.svg.
+
+  @param {string} [variant] - 'wordmark' (default) or 'monogram'
+  @param {number} [width] - Display width in px. Defaults to the theme logo width.
+  @param {boolean} [preload] - Preload the logo image (header only).
+
+  @example
+  {% render 'mh-logo', variant: 'monogram', width: 48 %}
+{% enddoc %}
+{%- liquid
+  assign variant = variant | default: 'wordmark'
+  assign width = width | default: settings.logo_width
+-%}
+<span class="mh-logo mh-logo--{{ variant }}" style="--mh-logo-width: {{ width }}px;">
+  {%- if variant == 'wordmark' and settings.logo != blank -%}
+    {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+    {%- assign logo_height = width | divided_by: settings.logo.aspect_ratio | round -%}
+    {{
+      settings.logo
+      | image_url: width: 600
+      | image_tag:
+        widths: '150, 300, 450, 600',
+        sizes: '(max-width: 749px) 120px, 300px',
+        width: width,
+        height: logo_height,
+        alt: logo_alt,
+        preload: preload
+    }}
+  {%- elsif settings.mh_use_svg_logos -%}
+    {%- assign logo_file = 'logo-' | append: variant | append: '.svg' -%}
+    <span role="img" aria-label="{{ shop.name | escape }}" style="display:contents;">
+      {{- logo_file | inline_asset_content -}}
+    </span>
+  {%- else -%}
+    {%- comment -%} PLACEHOLDER: replaced once the SVG logos are uploaded and enabled. {%- endcomment -%}
+    <span class="mh-logo__placeholder">
+      {%- if variant == 'monogram' -%}m{%- else -%}machhli{%- endif -%}
+    </span>
+    {%- if variant == 'monogram' -%}<span class="visually-hidden">{{ shop.name }}</span>{%- endif -%}
+  {%- endif -%}
+</span>

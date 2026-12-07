@@ -28,7 +28,7 @@
     }
   {%- endif -%}
 
-  {%- if section.settings.menu_type_desktop != "drawer" -%}
+  {%- if section.settings.menu_type_desktop != "drawer" and section.settings.show_drawer_desktop == false -%}
     @media screen and (min-width: 990px) {
       header-drawer {
         display: none;
@@ -122,6 +122,40 @@
       padding-bottom: {{ section.settings.padding_bottom }}px;
     }
   }
+  @media screen and (max-width: 749px) {
+    .header .mh-logo {
+      max-width: {{ section.settings.mobile_logo_width }}px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .header--top-center.mh-drawer-desktop > .header__search {
+      margin-left: 4.4rem;
+    }
+  }
+
+  {%- if section.settings.transparent_on_home and request.page_type == 'index' -%}
+    {%- assign ttext = section.settings.transparent_text_color %}
+    .section-header {
+      margin-bottom: calc(-1 * var(--header-height, 0px));
+      z-index: 4;
+    }
+
+    /* Transparent until scrolled, or until a menu/search panel is open */
+    .section-header:not(.scrolled-past-header) .mh-transparent:not(:has(details[open])) {
+      background: transparent;
+      --color-foreground: {{ ttext.red }},{{ ttext.green }},{{ ttext.blue }};
+      border-bottom-color: transparent;
+    }
+
+    .section-header:not(.scrolled-past-header) .mh-transparent:not(:has(details[open])) .header__menu-item {
+      color: rgb(var(--color-foreground));
+    }
+
+    .mh-transparent {
+      transition: background-color var(--duration-default, 0.2s) ease;
+    }
+  {%- endif -%}
 {%- endstyle -%}
 
 <script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
@@ -146,7 +180,7 @@
   {% if header_tag == 'sticky-header' %}
     data-sticky-type="{{ section.settings.sticky_header_type }}"
   {% endif %}
-  class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
+  class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}{% if section.settings.transparent_on_home and request.page_type == 'index' %} mh-transparent{% endif %}"
 >
   {%- liquid
     assign social_links = false
@@ -164,7 +198,7 @@
       assign language_selector = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}{% if section.settings.show_nav_mobile %} mh-nav-mobile{% endif %}{% if section.settings.show_drawer_desktop %} mh-drawer-desktop{% endif %}">
     {%- liquid
       assign render_search_left = false
       if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
@@ -185,27 +219,19 @@
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
-          <div class="header__heading-logo-wrapper">
-            {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-            {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
-            {% capture sizes %}(max-width: {{ settings.logo_width | times: 2 }}px) 50vw, {{ settings.logo_width }}px{% endcapture %}
-            {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
-            {{
-              settings.logo
-              | image_url: width: 600
-              | image_tag:
-                class: 'header__heading-logo motion-reduce',
-                widths: widths,
-                height: logo_height,
-                width: settings.logo_width,
-                alt: logo_alt,
-                sizes: sizes,
-                preload: true
-            }}
-          </div>
-        {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+        {%- liquid
+          assign mobile_differs = false
+          if section.settings.mobile_logo_variant != section.settings.logo_variant
+            assign mobile_differs = true
+          endif
+        -%}
+        <span class="mh-logo-desktop{% if mobile_differs %} mh-has-mobile-logo{% endif %}">
+          {%- render 'mh-logo', variant: section.settings.logo_variant, preload: true -%}
+        </span>
+        {%- if mobile_differs -%}
+          <span class="mh-logo-mobile">
+            {%- render 'mh-logo', variant: section.settings.mobile_logo_variant, width: section.settings.mobile_logo_width -%}
+          </span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -228,27 +254,19 @@
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
-          <div class="header__heading-logo-wrapper">
-            {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-            {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
-            {% capture sizes %}(min-width: 750px) {{ settings.logo_width }}px, 50vw{% endcapture %}
-            {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
-            {{
-              settings.logo
-              | image_url: width: 600
-              | image_tag:
-                class: 'header__heading-logo',
-                widths: widths,
-                height: logo_height,
-                width: settings.logo_width,
-                alt: logo_alt,
-                sizes: sizes,
-                preload: true
-            }}
-          </div>
-        {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+        {%- liquid
+          assign mobile_differs = false
+          if section.settings.mobile_logo_variant != section.settings.logo_variant
+            assign mobile_differs = true
+          endif
+        -%}
+        <span class="mh-logo-desktop{% if mobile_differs %} mh-has-mobile-logo{% endif %}">
+          {%- render 'mh-logo', variant: section.settings.logo_variant, preload: true -%}
+        </span>
+        {%- if mobile_differs -%}
+          <span class="mh-logo-mobile">
+            {%- render 'mh-logo', variant: section.settings.mobile_logo_variant, width: section.settings.mobile_logo_width -%}
+          </span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -525,7 +543,7 @@
           "label": "t:sections.header.settings.logo_position.options__4.label"
         }
       ],
-      "default": "middle-left",
+      "default": "top-center",
       "label": "t:sections.header.settings.logo_position.label",
       "info": "t:sections.header.settings.logo_help.content"
     },
@@ -592,14 +610,85 @@
           "label": "t:sections.header.settings.sticky_header_type.options__4.label"
         }
       ],
-      "default": "on-scroll-up",
+      "default": "always",
       "label": "t:sections.header.settings.sticky_header_type.label"
     },
     {
       "type": "checkbox",
       "id": "show_line_separator",
-      "default": true,
+      "default": false,
       "label": "t:sections.header.settings.show_line_separator.label"
+    },
+    {
+      "type": "header",
+      "content": "Machhli logo"
+    },
+    {
+      "type": "select",
+      "id": "logo_variant",
+      "label": "Logo (desktop)",
+      "options": [
+        { "value": "wordmark", "label": "Wordmark (machhli)" },
+        { "value": "monogram", "label": "Monogram (m)" }
+      ],
+      "default": "wordmark"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_variant",
+      "label": "Logo (mobile)",
+      "options": [
+        { "value": "wordmark", "label": "Wordmark (machhli)" },
+        { "value": "monogram", "label": "Monogram (m)" }
+      ],
+      "default": "wordmark"
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile logo max width",
+      "default": 112
+    },
+    {
+      "type": "header",
+      "content": "Machhli navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_drawer_desktop",
+      "default": true,
+      "label": "Show hamburger menu on desktop too",
+      "info": "The centred menu stays visible; the hamburger opens the full drawer."
+    },
+    {
+      "type": "link_list",
+      "id": "drawer_secondary_menu",
+      "label": "Extra links in hamburger drawer",
+      "info": "e.g. Size Guide, Shipping, FAQs, Contact"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_nav_mobile",
+      "default": true,
+      "label": "Show menu row under the logo on mobile",
+      "info": "Keeps SWIM · RESORT · ESCAPE one tap away on phones."
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "default": true,
+      "label": "Transparent over the home page hero",
+      "info": "Turns solid once the visitor scrolls. Works with the sticky header options."
+    },
+    {
+      "type": "color",
+      "id": "transparent_text_color",
+      "label": "Text and icon colour while transparent",
+      "default": "#FFFFFF"
     },
     {
       "type": "header",

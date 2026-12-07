@@ -15,7 +15,7 @@
   %}
 {% enddoc %}
 
-<header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}">
+<header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' or section.settings.show_drawer_desktop %}desktop{% else %}tablet{% endif %}">
   <details id="Details-menu-drawer-container" class="menu-drawer-container">
     <summary
       class="header__icon header__icon--menu header__icon--summary link focus-inset"
@@ -146,6 +146,13 @@
             </ul>
           </nav>
           <div class="menu-drawer__utility-links">
+            {%- if section.settings.drawer_secondary_menu != blank -%}
+              <ul class="list-unstyled mh-drawer-secondary" role="list">
+                {%- for link in section.settings.drawer_secondary_menu.links -%}
+                  <li><a href="{{ link.url }}" class="link link--text">{{ link.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
             {%- if show_country_selector or show_language_selector -%}
               <div class="menu-drawer__localization header-localization">
                 {%- if show_country_selector -%}
